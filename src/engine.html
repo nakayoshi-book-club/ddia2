@@ -22,6 +22,8 @@
   --ok-soft: #dcefe4;
   --ng: #b3261e;
   --ng-soft: #f8dedb;
+  --sup: #8a5300;
+  --sup-soft: #f7ead2;
   --f-display: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", sans-serif;
   --f-body: "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic", sans-serif;
   --f-code: "M PLUS 1 Code", "SFMono-Regular", Menlo, Consolas, monospace;
@@ -30,13 +32,13 @@
   :root:not([data-theme="light"]) {
     --bg: #10151c; --surface: #18202a; --ink: #e6ebf1; --muted: #9aa6b4; --line: #2c3643; --code-bg: #0d1218;
     --accent: #85a2ff; --accent-soft: #1f2a4d;
-    --ok: #62c891; --ok-soft: #15332a; --ng: #f2827a; --ng-soft: #3d1c1a; color-scheme: dark;
+    --ok: #62c891; --ok-soft: #15332a; --ng: #f2827a; --ng-soft: #3d1c1a; --sup: #e8b45e; --sup-soft: #3a2a10; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #10151c; --surface: #18202a; --ink: #e6ebf1; --muted: #9aa6b4; --line: #2c3643; --code-bg: #0d1218;
   --accent: #85a2ff; --accent-soft: #1f2a4d;
-  --ok: #62c891; --ok-soft: #15332a; --ng: #f2827a; --ng-soft: #3d1c1a; color-scheme: dark;
+  --ok: #62c891; --ok-soft: #15332a; --ng: #f2827a; --ng-soft: #3d1c1a; --sup: #e8b45e; --sup-soft: #3a2a10; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -127,6 +129,13 @@ td.num { text-align: right; }
 .spectrum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 760px) { .spectrum { grid-template-columns: minmax(0, 1fr); } }
 .spectrum-axis { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); border-top: 2px solid var(--line); padding-top: 6px; }
+
+/* 基礎スライドの見出しに付けるラベル。variant: "supplement" のスライドは補足として色を変える */
+.badge { font-size: 12.5px; font-weight: 700; padding: 2px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.slide.supplement { border-color: var(--sup); box-shadow: inset 0 5px 0 var(--sup); }
+.slide.supplement .badge { background: var(--sup-soft); color: var(--sup); }
+.slide.supplement .takeaway { background: var(--sup-soft); }
+.slide.supplement .takeaway b { color: var(--sup); }
 
 /* みんなで話すスライド */
 .talk-list { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 14px; font-size: 18px; max-width: 60ch; }
@@ -229,7 +238,7 @@ function renderIntro(s) {
   const n = INTROS.indexOf(s) + 1;
   const back = state.back !== undefined && SLIDES[state.back]?.type === "q"
     ? `<button type="button" class="pill" id="back">Q${QUESTIONS.indexOf(state.back) + 1}に戻る</button>` : "";
-  return `<div class="head"><span class="qno">基礎 ${n} / ${INTROS.length}</span><span class="eyebrow">${esc(s.sec || "")}</span>${back}</div>
+  return `<div class="head"><span class="qno">基礎 ${n} / ${INTROS.length}</span><span class="eyebrow">${esc(s.sec || "")}</span>${s.badge ? `<span class="badge">${esc(s.badge)}</span>` : ""}${back}</div>
     <h2>${esc(s.title)}</h2>
     ${INTRO_BODY[s.id]()}`;
 }
@@ -270,7 +279,7 @@ function renderEnd() {
 const stage = document.getElementById("stage");
 function render() {
   const s = SLIDES[state.cur];
-  stage.className = "slide" + (s.type === "cover" ? " cover" : "");
+  stage.className = "slide" + (s.type === "cover" ? " cover" : "") + (s.variant ? " " + s.variant : "");
   stage.innerHTML = s.type === "cover" ? renderCover() : s.type === "q" ? renderQ(s, state.cur) : s.type === "intro" ? renderIntro(s)
     : s.type === "talk" ? renderTalk(s) : renderEnd();
   document.getElementById("prev").disabled = state.cur === 0;
